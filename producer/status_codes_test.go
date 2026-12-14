@@ -416,8 +416,8 @@ func TestRegistrationSucceedsWhenSubscriberNotificationFails(t *testing.T) {
 	// The refused subscriber comes first. A failed notification must neither
 	// fail the registration nor end delivery to the subscribers after it.
 	useDB(t, &notifyingDB{
-		statusCodeDB: statusCodeDB{putOneExisted: false},
-		callbackURIs: []string{closedCallbackURI(t), live.URL + "/live"},
+		putOneExisted: false,
+		callbackURIs:  []string{closedCallbackURI(t), live.URL + "/live"},
 	})
 	setProfileExpiry(t, true)
 

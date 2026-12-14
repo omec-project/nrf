@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"time"
 
@@ -106,9 +107,7 @@ type MongoDBClient struct {
 // either).
 func unchangedCondition(filter bson.M, expectedCurrent map[string]any) bson.M {
 	condition := bson.M{}
-	for k, v := range filter {
-		condition[k] = v
-	}
+	maps.Copy(condition, filter)
 	if version, ok := expectedCurrent[fieldDocVersion]; ok {
 		condition[fieldDocVersion] = version
 	} else {
@@ -122,9 +121,7 @@ func unchangedCondition(filter bson.M, expectedCurrent map[string]any) bson.M {
 // instead of the whole document.
 func stampDocVersion(doc map[string]any) map[string]any {
 	stamped := make(map[string]any, len(doc)+1)
-	for k, v := range doc {
-		stamped[k] = v
-	}
+	maps.Copy(stamped, doc)
 	stamped[fieldDocVersion] = uuid.New().String()
 	return stamped
 }

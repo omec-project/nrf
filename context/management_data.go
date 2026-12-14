@@ -10,9 +10,11 @@ package context
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"reflect"
 	"regexp"
 	"regexp/syntax"
+	"slices"
 	"strconv"
 	"time"
 
@@ -253,12 +255,7 @@ func hasExcessiveRepeatCount(re *syntax.Regexp) bool {
 	if re.Op == syntax.OpRepeat && (re.Min > maxAllowedNfDomainsRepeatCount || re.Max > maxAllowedNfDomainsRepeatCount) {
 		return true
 	}
-	for _, sub := range re.Sub {
-		if hasExcessiveRepeatCount(sub) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(re.Sub, hasExcessiveRepeatCount)
 }
 
 // hasUnsafeRepeat reports whether re contains a quantifier that can match
@@ -268,12 +265,7 @@ func hasUnsafeRepeat(re *syntax.Regexp) bool {
 	if isRepeatable(re) && containsRepetitionOrAlternation(re.Sub[0]) {
 		return true
 	}
-	for _, sub := range re.Sub {
-		if hasUnsafeRepeat(sub) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(re.Sub, hasUnsafeRepeat)
 }
 
 // containsRepetitionOrAlternation reports whether re, or anything under it, is
@@ -288,12 +280,7 @@ func containsRepetitionOrAlternation(re *syntax.Regexp) bool {
 	if isRepeatable(re) || re.Op == syntax.OpQuest || re.Op == syntax.OpAlternate {
 		return true
 	}
-	for _, sub := range re.Sub {
-		if containsRepetitionOrAlternation(sub) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(re.Sub, containsRepetitionOrAlternation)
 }
 
 // isRepeatable reports whether re can match its subexpression more than
@@ -741,9 +728,7 @@ func copyNfServices(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// nfServiceList: TS 29.510 Rel-16 replacement for nfServices
 	if nfServiceList, ok := nfprofile.GetNfServiceListOk(); ok {
 		a := make(map[string]models.NFService, len(*nfServiceList))
-		for k, v := range *nfServiceList {
-			a[k] = v
-		}
+		maps.Copy(a, *nfServiceList)
 		nf.SetNfServiceList(a)
 	}
 }
