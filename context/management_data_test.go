@@ -78,13 +78,13 @@ func TestNnrfNFManagementDataModelRejectsInvalidAllowedNfDomainsPattern(t *testi
 
 	t.Run("nfServices", func(t *testing.T) {
 		nfprofile := baseProfile
-		nfprofile.NfServices = []models.NFService{{
+		nfprofile.SetNfServices([]models.NFService{{
 			ServiceName:     models.SERVICENAME_NUDM_SDM,
 			NfServiceStatus: models.NFSERVICESTATUS_REGISTERED,
 			AllowedNfDomains: []string{
 				"(unclosed",
 			},
-		}}
+		}})
 		var nf models.NFProfile
 		if err := NnrfNFManagementDataModel(&nf, nfprofile); err == nil {
 			t.Fatal("expected an error for an invalid allowedNfDomains pattern in nfServices")

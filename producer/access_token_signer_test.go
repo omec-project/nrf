@@ -96,8 +96,8 @@ func TestAccessTokenIsSignedAsymmetricallyAndVerifiable(t *testing.T) {
 			installTestSigner(t, pemBytes)
 
 			req := models.NewAccessTokenReqWithDefaults()
-			req.NfInstanceId = "consumer-1"
-			req.Scope = testServiceNameNudmEe
+			req.SetNfInstanceId("consumer-1")
+			req.SetScope(testServiceNameNudmEe)
 			req.SetTargetNfInstanceId(testTargetNfInstanceId)
 
 			rsp, errRsp, err := accessTokenProcedure(*req)
@@ -105,7 +105,7 @@ func TestAccessTokenIsSignedAsymmetricallyAndVerifiable(t *testing.T) {
 				t.Fatalf("unexpected result rsp=%+v errRsp=%+v err=%v", rsp, errRsp, err)
 			}
 
-			parsed, err := jwt.Parse(rsp.AccessToken, func(*jwt.Token) (any, error) {
+			parsed, err := jwt.Parse(rsp.GetAccessToken(), func(*jwt.Token) (any, error) {
 				return pub, nil
 			}, jwt.WithValidMethods([]string{tc.alg}))
 			if err != nil || !parsed.Valid {

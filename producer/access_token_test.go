@@ -203,8 +203,8 @@ func TestValidateRequesterFqdnRejectsDisallowedDomain(t *testing.T) {
 	if errResp == nil {
 		t.Fatal("expected an error for a requesterFqdn not in allowedNfDomains")
 	}
-	if errResp.Error != "invalid_request" {
-		t.Fatalf("unexpected error code: %q", errResp.Error)
+	if errResp.GetError() != "invalid_request" {
+		t.Fatalf("unexpected error code: %q", errResp.GetError())
 	}
 }
 
@@ -254,7 +254,7 @@ func TestValidateRequesterFqdnScopedToRestrictedServiceIsRejected(t *testing.T) 
 	req := models.NewAccessTokenReqWithDefaults()
 	req.SetTargetNfInstanceId(testTargetNfInstanceId)
 	req.SetRequesterFqdn(testExampleFqdn)
-	req.Scope = testServiceNameNudmSdm
+	req.SetScope(testServiceNameNudmSdm)
 	errResp, err := validateRequesterFqdn(*req)
 	if err != nil {
 		t.Fatalf("expected no validation-unavailable error, got %v", err)
@@ -288,7 +288,7 @@ func TestValidateRequesterFqdnScopedToUnrestrictedServiceIsAllowed(t *testing.T)
 	req := models.NewAccessTokenReqWithDefaults()
 	req.SetTargetNfInstanceId(testTargetNfInstanceId)
 	req.SetRequesterFqdn(testExampleFqdn)
-	req.Scope = testServiceNameNudmEe
+	req.SetScope(testServiceNameNudmEe)
 	errResp, err := validateRequesterFqdn(*req)
 	if errResp != nil || err != nil {
 		t.Fatalf("expected no error: the requested service has no allowedNfDomains restriction, got errResp=%+v err=%v", errResp, err)
@@ -320,7 +320,7 @@ func TestValidateRequesterFqdnRejectsUnmatchedScope(t *testing.T) {
 	req := models.NewAccessTokenReqWithDefaults()
 	req.SetTargetNfInstanceId(testTargetNfInstanceId)
 	req.SetRequesterFqdn(testExampleFqdn)
-	req.Scope = "unknown-service"
+	req.SetScope("unknown-service")
 	errResp, err := validateRequesterFqdn(*req)
 	if err != nil {
 		t.Fatalf("expected no validation-unavailable error, got %v", err)
@@ -359,7 +359,7 @@ func TestValidateRequesterFqdnAllowsWhenDuplicateServiceEntryAllows(t *testing.T
 	req := models.NewAccessTokenReqWithDefaults()
 	req.SetTargetNfInstanceId(testTargetNfInstanceId)
 	req.SetRequesterFqdn(testExampleFqdn)
-	req.Scope = testServiceNameNudmSdm
+	req.SetScope(testServiceNameNudmSdm)
 	errResp, err := validateRequesterFqdn(*req)
 	if errResp != nil || err != nil {
 		t.Fatalf("expected no error: the nfServiceList entry for the duplicated service has no allowedNfDomains restriction, got errResp=%+v err=%v", errResp, err)
@@ -387,7 +387,7 @@ func TestValidateRequesterFqdnRejectsScopeMixingKnownAndUnknownServices(t *testi
 	req := models.NewAccessTokenReqWithDefaults()
 	req.SetTargetNfInstanceId(testTargetNfInstanceId)
 	req.SetRequesterFqdn(testExampleFqdn)
-	req.Scope = testServiceNameNudmSdm + " unknown-service"
+	req.SetScope(testServiceNameNudmSdm + " unknown-service")
 	errResp, err := validateRequesterFqdn(*req)
 	if err != nil {
 		t.Fatalf("expected no validation-unavailable error, got %v", err)
