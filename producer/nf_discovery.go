@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1160,10 +1161,8 @@ func matchesRequesterNfType(profile models.NFProfileDiscovery, value string) boo
 func matchesServiceNames(profile models.NFProfileDiscovery, value string) bool {
 	requestedServices := strings.Split(value, ",")
 	for _, service := range registeredNFServices(profile) {
-		for _, requestedService := range requestedServices {
-			if string(service.ServiceName) == requestedService {
-				return true
-			}
+		if slices.Contains(requestedServices, string(service.ServiceName)) {
+			return true
 		}
 	}
 	return false
@@ -1178,13 +1177,7 @@ func matchesServiceNames(profile models.NFProfileDiscovery, value string) bool {
 func matchesServiceNamesNegated(profile models.NFProfileDiscovery, value string) bool {
 	requestedServices := strings.Split(value, ",")
 	for _, service := range registeredNFServices(profile) {
-		excluded := true
-		for _, requestedService := range requestedServices {
-			if string(service.ServiceName) == requestedService {
-				excluded = false
-				break
-			}
-		}
+		excluded := !slices.Contains(requestedServices, string(service.ServiceName))
 		if excluded {
 			return true
 		}
