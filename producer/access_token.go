@@ -73,7 +73,7 @@ func accessTokenProcedure(request models.AccessTokenReq) (response *models.Acces
 	}
 
 	var expirationSeconds int32 = 1000
-	scope := request.Scope
+	scope := request.GetScope()
 	tokenType := "Bearer"
 	expiresAt := time.Now().Add(time.Duration(expirationSeconds) * time.Second)
 
@@ -83,10 +83,10 @@ func accessTokenProcedure(request models.AccessTokenReq) (response *models.Acces
 
 	// Create AccessToken
 	var accessTokenClaims models.AccessTokenClaims
-	accessTokenClaims.SetIss("1234567")            // TODO: NF instance id of the NRF
-	accessTokenClaims.SetSub(request.NfInstanceId) // nfInstanceId of service consumer
-	accessTokenClaims.SetAud(aud)                  // nfInstanceId of service producer
-	accessTokenClaims.SetScope(scope)              // TODO: the name of the NF services for which the
+	accessTokenClaims.SetIss("1234567")                 // TODO: NF instance id of the NRF
+	accessTokenClaims.SetSub(request.GetNfInstanceId()) // nfInstanceId of service consumer
+	accessTokenClaims.SetAud(aud)                       // nfInstanceId of service producer
+	accessTokenClaims.SetScope(scope)                   // TODO: the name of the NF services for which the
 	accessTokenClaims.SetExp(int32(expiresAt.Unix()))
 
 	signer := currentAccessTokenSigner.Load()
@@ -155,7 +155,7 @@ func validateRequesterFqdn(request models.AccessTokenReq) (*models.AccessTokenEr
 		return nil, errRequesterFqdnValidationUnavailable
 	}
 
-	if requestedServicesAllowFqdn(decoded[0], request.Scope, *requesterFqdn) {
+	if requestedServicesAllowFqdn(decoded[0], request.GetScope(), *requesterFqdn) {
 		return nil, nil
 	}
 

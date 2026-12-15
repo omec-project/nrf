@@ -543,8 +543,8 @@ func validateComplexQuery(queryParameters url.Values) *models.ProblemDetails {
 func complexQueryHasRequesterNfInstanceFqdnAtom(complexQueryStruct *models.ComplexQuery) bool {
 	if cnf := complexQueryStruct.Cnf; cnf != nil {
 		for _, unit := range cnf.GetCnfUnits() {
-			for _, atom := range unit.CnfUnit {
-				if atom.Attr == queryParamRequesterNfInstanceFqdn {
+			for _, atom := range unit.GetCnfUnit() {
+				if atom.GetAttr() == queryParamRequesterNfInstanceFqdn {
 					return true
 				}
 			}
@@ -552,8 +552,8 @@ func complexQueryHasRequesterNfInstanceFqdnAtom(complexQueryStruct *models.Compl
 	}
 	if dnf := complexQueryStruct.Dnf; dnf != nil {
 		for _, unit := range dnf.GetDnfUnits() {
-			for _, atom := range unit.DnfUnit {
-				if atom.Attr == queryParamRequesterNfInstanceFqdn {
+			for _, atom := range unit.GetDnfUnit() {
+				if atom.GetAttr() == queryParamRequesterNfInstanceFqdn {
 					return true
 				}
 			}
@@ -568,14 +568,14 @@ func complexQueryHasRequesterNfInstanceFqdnAtom(complexQueryStruct *models.Compl
 func complexQueryHasDuplicateAttrInUnit(complexQueryStruct *models.ComplexQuery) bool {
 	if cnf := complexQueryStruct.Cnf; cnf != nil {
 		for _, unit := range cnf.GetCnfUnits() {
-			if complexQueryUnitHasDuplicateAttr(unit.CnfUnit) {
+			if complexQueryUnitHasDuplicateAttr(unit.GetCnfUnit()) {
 				return true
 			}
 		}
 	}
 	if dnf := complexQueryStruct.Dnf; dnf != nil {
 		for _, unit := range dnf.GetDnfUnits() {
-			if complexQueryUnitHasDuplicateAttr(unit.DnfUnit) {
+			if complexQueryUnitHasDuplicateAttr(unit.GetDnfUnit()) {
 				return true
 			}
 		}
@@ -591,10 +591,10 @@ func complexQueryHasDuplicateAttrInUnit(complexQueryStruct *models.ComplexQuery)
 func complexQueryUnitHasDuplicateAttr(atoms []models.Atom) bool {
 	seen := make(map[string]bool, len(atoms))
 	for _, atom := range atoms {
-		if seen[atom.Attr] {
+		if seen[atom.GetAttr()] {
 			return true
 		}
-		seen[atom.Attr] = true
+		seen[atom.GetAttr()] = true
 	}
 	return false
 }
@@ -629,8 +629,8 @@ var complexQueryPostFilterSupportedAttrs = map[string]bool{
 func complexQueryUsesOnlySupportedAttrs(complexQueryStruct *models.ComplexQuery) bool {
 	if cnf := complexQueryStruct.Cnf; cnf != nil {
 		for _, unit := range cnf.GetCnfUnits() {
-			for _, atom := range unit.CnfUnit {
-				if !complexQueryPostFilterSupportedAttrs[atom.Attr] {
+			for _, atom := range unit.GetCnfUnit() {
+				if !complexQueryPostFilterSupportedAttrs[atom.GetAttr()] {
 					return false
 				}
 			}
@@ -638,8 +638,8 @@ func complexQueryUsesOnlySupportedAttrs(complexQueryStruct *models.ComplexQuery)
 	}
 	if dnf := complexQueryStruct.Dnf; dnf != nil {
 		for _, unit := range dnf.GetDnfUnits() {
-			for _, atom := range unit.DnfUnit {
-				if !complexQueryPostFilterSupportedAttrs[atom.Attr] {
+			for _, atom := range unit.GetDnfUnit() {
+				if !complexQueryPostFilterSupportedAttrs[atom.GetAttr()] {
 					return false
 				}
 			}
@@ -683,15 +683,15 @@ func matchesComplexQueryAtom(profile models.NFProfileDiscovery, attr, value stri
 // requester-nf-instance-fqdn atom here - see complexQueryAtomIsEmptyFqdn -
 // since this always treats value as a real predicate to evaluate.
 func matchesComplexQueryAtomWithNegation(profile models.NFProfileDiscovery, atom models.Atom) bool {
-	value, ok := atom.Value.(string)
+	value, ok := atom.GetValue().(string)
 	if !ok {
 		return false
 	}
 	negative := atom.GetNegative()
-	if negative && atom.Attr == queryParamServiceNames {
+	if negative && atom.GetAttr() == queryParamServiceNames {
 		return matchesServiceNamesNegated(profile, value)
 	}
-	matched, _ := matchesComplexQueryAtom(profile, atom.Attr, value)
+	matched, _ := matchesComplexQueryAtom(profile, atom.GetAttr(), value)
 	if negative {
 		return !matched
 	}
@@ -707,8 +707,8 @@ func matchesComplexQueryAtomWithNegation(profile models.NFProfileDiscovery, atom
 // evaluating it as a real (always-false, or always-true when negated)
 // predicate.
 func complexQueryAtomIsEmptyFqdn(atom models.Atom) bool {
-	value, ok := atom.Value.(string)
-	return ok && atom.Attr == queryParamRequesterNfInstanceFqdn && value == ""
+	value, ok := atom.GetValue().(string)
+	return ok && atom.GetAttr() == queryParamRequesterNfInstanceFqdn && value == ""
 }
 
 // matchesComplexQuery exactly evaluates complexQueryStruct against profile in
@@ -722,7 +722,7 @@ func matchesComplexQuery(profile models.NFProfileDiscovery, complexQueryStruct *
 	if cnf := complexQueryStruct.Cnf; cnf != nil {
 		// CNF: cnfUnits are AND'd; the atoms within a unit are OR'd.
 		for _, unit := range cnf.GetCnfUnits() {
-			if !matchesComplexQueryCnfUnit(profile, unit.CnfUnit) {
+			if !matchesComplexQueryCnfUnit(profile, unit.GetCnfUnit()) {
 				return false
 			}
 		}
@@ -731,7 +731,7 @@ func matchesComplexQuery(profile models.NFProfileDiscovery, complexQueryStruct *
 	if dnf := complexQueryStruct.Dnf; dnf != nil {
 		// DNF: dnfUnits are OR'd; the atoms within a unit are AND'd.
 		for _, unit := range dnf.GetDnfUnits() {
-			if matchesComplexQueryDnfUnit(profile, unit.DnfUnit) {
+			if matchesComplexQueryDnfUnit(profile, unit.GetDnfUnit()) {
 				return true
 			}
 		}
@@ -874,36 +874,36 @@ func handleBSFIpConversion(
 	nfProfilesStruct []models.NFProfileDiscovery,
 ) {
 	if queryParameters[queryParamTargetNFType][0] == nfTypeBSF {
-		for i, nfProfile := range nfProfilesStruct {
-			if nfProfile.BsfInfo == nil {
+		for i := range nfProfilesStruct {
+			// The ranges are converted in place: the getters return the slices the stored BsfInfo holds.
+			bsfInfo, ok := nfProfilesStruct[i].GetBsfInfoOk()
+			if !ok {
 				continue
 			}
-			ipv4AddressRanges, ok := nfProfile.BsfInfo.GetIpv4AddressRangesOk()
-			if ok {
-				for j, ipv4AddressRange := range ipv4AddressRanges {
-					ipv4IntStart, err := strconv.Atoi(ipv4AddressRange.GetStart())
-					if err != nil {
-						logger.DiscoveryLog.Warnln("ipv4IntStart Atoi Error:", err)
-					}
-					(*nfProfilesStruct[i].BsfInfo).Ipv4AddressRanges[j].Start = context.Ipv4IntToIpv4String(int64(ipv4IntStart))
-					ipv4IntEnd, err := strconv.Atoi(ipv4AddressRange.GetEnd())
-					if err != nil {
-						logger.DiscoveryLog.Warnln("ipv4IntEnd Atoi Error:", err)
-					}
-					(*nfProfilesStruct[i].BsfInfo).Ipv4AddressRanges[j].End = context.Ipv4IntToIpv4String(int64(ipv4IntEnd))
+			ipv4AddressRanges := bsfInfo.GetIpv4AddressRanges()
+			for j := range ipv4AddressRanges {
+				ipv4AddressRange := &ipv4AddressRanges[j]
+				ipv4IntStart, err := strconv.Atoi(ipv4AddressRange.GetStart())
+				if err != nil {
+					logger.DiscoveryLog.Warnln("ipv4IntStart Atoi Error:", err)
 				}
+				ipv4AddressRange.SetStart(context.Ipv4IntToIpv4String(int64(ipv4IntStart)))
+				ipv4IntEnd, err := strconv.Atoi(ipv4AddressRange.GetEnd())
+				if err != nil {
+					logger.DiscoveryLog.Warnln("ipv4IntEnd Atoi Error:", err)
+				}
+				ipv4AddressRange.SetEnd(context.Ipv4IntToIpv4String(int64(ipv4IntEnd)))
 			}
-			ipv6PrefixRanges, ok := nfProfile.BsfInfo.GetIpv6PrefixRangesOk()
-			if ok {
-				for j, ipv6PrefixRange := range ipv6PrefixRanges {
-					ipv6IntStart := new(big.Int)
-					ipv6IntStart.SetString(ipv6PrefixRange.GetStart(), 10)
-					(*nfProfilesStruct[i].BsfInfo).Ipv6PrefixRanges[j].Start = context.Ipv6IntToIpv6String(ipv6IntStart)
+			ipv6PrefixRanges := bsfInfo.GetIpv6PrefixRanges()
+			for j := range ipv6PrefixRanges {
+				ipv6PrefixRange := &ipv6PrefixRanges[j]
+				ipv6IntStart := new(big.Int)
+				ipv6IntStart.SetString(ipv6PrefixRange.GetStart(), 10)
+				ipv6PrefixRange.SetStart(context.Ipv6IntToIpv6String(ipv6IntStart))
 
-					ipv6IntEnd := new(big.Int)
-					ipv6IntEnd.SetString(ipv6PrefixRange.GetEnd(), 10)
-					(*nfProfilesStruct[i].BsfInfo).Ipv6PrefixRanges[j].End = context.Ipv6IntToIpv6String(ipv6IntEnd)
-				}
+				ipv6IntEnd := new(big.Int)
+				ipv6IntEnd.SetString(ipv6PrefixRange.GetEnd(), 10)
+				ipv6PrefixRange.SetEnd(context.Ipv6IntToIpv6String(ipv6IntEnd))
 			}
 		}
 	}
@@ -1161,7 +1161,7 @@ func matchesRequesterNfType(profile models.NFProfileDiscovery, value string) boo
 func matchesServiceNames(profile models.NFProfileDiscovery, value string) bool {
 	requestedServices := strings.Split(value, ",")
 	for _, service := range registeredNFServices(profile) {
-		if slices.Contains(requestedServices, string(service.ServiceName)) {
+		if slices.Contains(requestedServices, string(service.GetServiceName())) {
 			return true
 		}
 	}
@@ -1177,7 +1177,7 @@ func matchesServiceNames(profile models.NFProfileDiscovery, value string) bool {
 func matchesServiceNamesNegated(profile models.NFProfileDiscovery, value string) bool {
 	requestedServices := strings.Split(value, ",")
 	for _, service := range registeredNFServices(profile) {
-		excluded := !slices.Contains(requestedServices, string(service.ServiceName))
+		excluded := !slices.Contains(requestedServices, string(service.GetServiceName()))
 		if excluded {
 			return true
 		}
@@ -1322,9 +1322,9 @@ func anyNFServiceHasSupportedFeatures(profile models.NFProfileDiscovery, support
 // merging the deprecated nfServices array with its TS 29.510 Rel-16
 // replacement, nfServiceList, so callers do not need to check both fields.
 func registeredNFServices(profile models.NFProfileDiscovery) []models.NFService {
-	services := make([]models.NFService, 0, len(profile.NfServices))
+	services := make([]models.NFService, 0, len(profile.GetNfServices()))
 	for _, service := range allNFServices(profile) {
-		if service.NfServiceStatus == models.NFSERVICESTATUS_REGISTERED {
+		if service.GetNfServiceStatus() == models.NFSERVICESTATUS_REGISTERED {
 			services = append(services, service)
 		}
 	}
@@ -1335,8 +1335,8 @@ func registeredNFServices(profile models.NFProfileDiscovery) []models.NFService 
 // deprecated nfServices array with its TS 29.510 Rel-16 replacement,
 // nfServiceList, regardless of registration status.
 func allNFServices(profile models.NFProfileDiscovery) []models.NFService {
-	services := make([]models.NFService, 0, len(profile.NfServices))
-	services = append(services, profile.NfServices...)
+	services := make([]models.NFService, 0, len(profile.GetNfServices()))
+	services = append(services, profile.GetNfServices()...)
 	if nfServiceList, ok := profile.GetNfServiceListOk(); ok {
 		for _, service := range *nfServiceList {
 			services = append(services, service)
@@ -2326,7 +2326,7 @@ func handleChfSupportedPlmn(queryParameters url.Values, filter bson.M, targetNfT
 			logger.DiscoveryLog.Warnln("unmarshal error in chfSupportedPlmnStruct:", err)
 		}
 
-		encodedchfSupportedPlmn := chfSupportedPlmnStruct.Mcc + chfSupportedPlmnStruct.Mnc
+		encodedchfSupportedPlmn := chfSupportedPlmnStruct.GetMcc() + chfSupportedPlmnStruct.GetMnc()
 
 		if targetNfType == nfTypeCHF {
 			chfSupportedPlmnFilter = bson.M{
@@ -2439,7 +2439,7 @@ func complexQueryFilter(complexQueryParameter *models.ComplexQuery) bson.M {
 	if complexQueryParameter.Cnf != nil {
 		filter := bson.M{mongoOpAnd: []bson.M{}}
 		for _, cnfUnit := range complexQueryParameter.Cnf.GetCnfUnits() {
-			unitFilter := complexQueryFilterSubprocess(complexQueryUnitAtoms(cnfUnit.CnfUnit), COMPLEX_QUERY_TYPE_CNF)
+			unitFilter := complexQueryFilterSubprocess(complexQueryUnitAtoms(cnfUnit.GetCnfUnit()), COMPLEX_QUERY_TYPE_CNF)
 			filter[mongoOpAnd] = append(filter[mongoOpAnd].([]bson.M), unitFilter)
 		}
 		return filter
@@ -2448,7 +2448,7 @@ func complexQueryFilter(complexQueryParameter *models.ComplexQuery) bson.M {
 	filter := bson.M{mongoOpOr: []bson.M{}}
 	if complexQueryParameter.Dnf != nil {
 		for _, dnfUnit := range complexQueryParameter.Dnf.GetDnfUnits() {
-			unitFilter := complexQueryFilterSubprocess(complexQueryUnitAtoms(dnfUnit.DnfUnit), COMPLEX_QUERY_TYPE_DNF)
+			unitFilter := complexQueryFilterSubprocess(complexQueryUnitAtoms(dnfUnit.GetDnfUnit()), COMPLEX_QUERY_TYPE_DNF)
 			filter[mongoOpOr] = append(filter[mongoOpOr].([]bson.M), unitFilter)
 		}
 	}
@@ -2461,12 +2461,12 @@ func complexQueryFilter(complexQueryParameter *models.ComplexQuery) bson.M {
 func complexQueryUnitAtoms(atoms []models.Atom) map[string]*AtomElem {
 	queryParameters := make(map[string]*AtomElem, len(atoms))
 	for _, atom := range atoms {
-		strValue, ok := atom.Value.(string)
+		strValue, ok := atom.GetValue().(string)
 		if !ok {
 			logger.AppLog.Errorln("the value is not a string")
 			continue
 		}
-		queryParameters[atom.Attr] = &AtomElem{value: strValue, negative: atom.GetNegative()}
+		queryParameters[atom.GetAttr()] = &AtomElem{value: strValue, negative: atom.GetNegative()}
 	}
 	return queryParameters
 }

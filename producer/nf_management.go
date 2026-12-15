@@ -677,7 +677,7 @@ func updateNFInstanceProcedure(nfInstanceID string, patchJSON []byte) (*models.N
 
 	profileCache.evict(nfInstanceID)
 
-	logger.ManagementLog.Infof("nf profile [%s] update success", updatedProfile.NfType)
+	logger.ManagementLog.Infof("nf profile [%s] update success", updatedProfile.GetNfType())
 	return &updatedProfile, nil
 }
 
@@ -779,7 +779,7 @@ func NFRegisterProcedure(nfProfile models.NFProfile) (outcome nfRegistrationOutc
 		} else {
 			replacedBeforeCleanup = len(existing) > 0
 		}
-		NFDeleteAll(string(nf.NfType))
+		NFDeleteAll(string(nf.GetNfType()))
 	} else {
 		timein := time.Now().Local().Add(time.Second * time.Duration(nf.GetHeartBeatTimer()*3))
 		putData[fieldExpireAt] = timein

@@ -109,10 +109,10 @@ func validateServiceAllowedNfDomains(service models.NFService) error {
 		if _, err := regexp.Compile(pattern); err != nil {
 			return fmt.Errorf("allowedNfDomains pattern %q for service %q is not a valid RE2 regular expression "+
 				"(this NRF requires the subset of ECMA-262 syntax supported by RE2; avoid backreferences and "+
-				"lookaround): %w", pattern, service.ServiceName, err)
+				"lookaround): %w", pattern, service.GetServiceName(), err)
 		}
 		if err := rejectReDoSRiskPattern(pattern); err != nil {
-			return fmt.Errorf("allowedNfDomains pattern %q for service %q: %w", pattern, service.ServiceName, err)
+			return fmt.Errorf("allowedNfDomains pattern %q for service %q: %w", pattern, service.GetServiceName(), err)
 		}
 	}
 	return nil
@@ -451,26 +451,26 @@ func copyLocality(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyUdrInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// udrInfo
-	if nfprofile.UdrInfo != nil {
+	if udrInfo, ok := nfprofile.GetUdrInfoOk(); ok {
 		a := models.NewUdrInfo()
 
-		if groupId, ok := nfprofile.UdrInfo.GetGroupIdOk(); ok {
+		if groupId, ok := udrInfo.GetGroupIdOk(); ok {
 			a.SetGroupId(*groupId)
 		}
 
-		if supiRanges, ok := nfprofile.UdrInfo.GetSupiRangesOk(); ok {
+		if supiRanges, ok := udrInfo.GetSupiRangesOk(); ok {
 			a.SetSupiRanges(supiRanges)
 		}
 
-		if gpsiRanges, ok := nfprofile.UdrInfo.GetGpsiRangesOk(); ok {
+		if gpsiRanges, ok := udrInfo.GetGpsiRangesOk(); ok {
 			a.SetGpsiRanges(gpsiRanges)
 		}
 
-		if externalGroupIdentifiersRanges, ok := nfprofile.UdrInfo.GetExternalGroupIdentifiersRangesOk(); ok {
+		if externalGroupIdentifiersRanges, ok := udrInfo.GetExternalGroupIdentifiersRangesOk(); ok {
 			a.SetExternalGroupIdentifiersRanges(externalGroupIdentifiersRanges)
 		}
 
-		if supportedDataSets, ok := nfprofile.UdrInfo.GetSupportedDataSetsOk(); ok {
+		if supportedDataSets, ok := udrInfo.GetSupportedDataSetsOk(); ok {
 			a.SetSupportedDataSets(supportedDataSets)
 		}
 
@@ -480,26 +480,26 @@ func copyUdrInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyUdmInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// udmInfo
-	if nfprofile.UdmInfo != nil {
+	if udmInfo, ok := nfprofile.GetUdmInfoOk(); ok {
 		a := models.NewUdmInfo()
 
-		if groupId, ok := nfprofile.UdmInfo.GetGroupIdOk(); ok {
+		if groupId, ok := udmInfo.GetGroupIdOk(); ok {
 			a.SetGroupId(*groupId)
 		}
 
-		if supiRanges, ok := nfprofile.UdmInfo.GetSupiRangesOk(); ok {
+		if supiRanges, ok := udmInfo.GetSupiRangesOk(); ok {
 			a.SetSupiRanges(supiRanges)
 		}
 
-		if gpsiRanges, ok := nfprofile.UdmInfo.GetGpsiRangesOk(); ok {
+		if gpsiRanges, ok := udmInfo.GetGpsiRangesOk(); ok {
 			a.SetGpsiRanges(gpsiRanges)
 		}
 
-		if externalGroupIdentifiersRanges, ok := nfprofile.UdmInfo.GetExternalGroupIdentifiersRangesOk(); ok {
+		if externalGroupIdentifiersRanges, ok := udmInfo.GetExternalGroupIdentifiersRangesOk(); ok {
 			a.SetExternalGroupIdentifiersRanges(externalGroupIdentifiersRanges)
 		}
 
-		if routingIndicators, ok := nfprofile.UdmInfo.GetRoutingIndicatorsOk(); ok {
+		if routingIndicators, ok := udmInfo.GetRoutingIndicatorsOk(); ok {
 			a.SetRoutingIndicators(routingIndicators)
 		}
 
@@ -509,18 +509,18 @@ func copyUdmInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyAusfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// ausfInfo
-	if nfprofile.AusfInfo != nil {
+	if ausfInfo, ok := nfprofile.GetAusfInfoOk(); ok {
 		a := models.NewAusfInfo()
 
-		if groupId, ok := nfprofile.AusfInfo.GetGroupIdOk(); ok {
+		if groupId, ok := ausfInfo.GetGroupIdOk(); ok {
 			a.SetGroupId(*groupId)
 		}
 
-		if supiRanges, ok := nfprofile.AusfInfo.GetSupiRangesOk(); ok {
+		if supiRanges, ok := ausfInfo.GetSupiRangesOk(); ok {
 			a.SetSupiRanges(supiRanges)
 		}
 
-		if routingIndicators, ok := nfprofile.AusfInfo.GetRoutingIndicatorsOk(); ok {
+		if routingIndicators, ok := ausfInfo.GetRoutingIndicatorsOk(); ok {
 			a.SetRoutingIndicators(routingIndicators)
 		}
 
@@ -530,39 +530,40 @@ func copyAusfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyAmfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// amfInfo
-	if nfprofile.AmfInfo != nil {
+	if amfInfo, ok := nfprofile.GetAmfInfoOk(); ok {
 		a := models.NewAmfInfoWithDefaults()
 
-		if amfSetId, ok := nfprofile.AmfInfo.GetAmfSetIdOk(); ok {
+		if amfSetId, ok := amfInfo.GetAmfSetIdOk(); ok {
 			a.SetAmfSetId(*amfSetId)
 		}
 
-		if amfRegionId, ok := nfprofile.AmfInfo.GetAmfRegionIdOk(); ok {
+		if amfRegionId, ok := amfInfo.GetAmfRegionIdOk(); ok {
 			a.SetAmfRegionId(*amfRegionId)
 		}
 
-		if guamiList, ok := nfprofile.AmfInfo.GetGuamiListOk(); ok {
+		if guamiList, ok := amfInfo.GetGuamiListOk(); ok {
 			a.SetGuamiList(guamiList)
 		}
 
-		if taiList, ok := nfprofile.AmfInfo.GetTaiListOk(); ok {
+		if taiList, ok := amfInfo.GetTaiListOk(); ok {
 			a.SetTaiList(taiList)
 		}
 
-		if taiRangeList, ok := nfprofile.AmfInfo.GetTaiRangeListOk(); ok {
+		if taiRangeList, ok := amfInfo.GetTaiRangeListOk(); ok {
 			a.SetTaiRangeList(taiRangeList)
 		}
 
-		if backupInfoAmfFailure, ok := nfprofile.AmfInfo.GetBackupInfoAmfFailureOk(); ok {
+		if backupInfoAmfFailure, ok := amfInfo.GetBackupInfoAmfFailureOk(); ok {
 			a.SetBackupInfoAmfFailure(backupInfoAmfFailure)
 		}
 
-		if backupInfoAmfRemoval, ok := nfprofile.AmfInfo.GetBackupInfoAmfRemovalOk(); ok {
+		if backupInfoAmfRemoval, ok := amfInfo.GetBackupInfoAmfRemovalOk(); ok {
 			a.SetBackupInfoAmfRemoval(backupInfoAmfRemoval)
 		}
 
-		if nfprofile.AmfInfo.N2InterfaceAmfInfo.IsSet() {
-			a.N2InterfaceAmfInfo = nfprofile.AmfInfo.N2InterfaceAmfInfo
+		// Copied as the nullable wrapper, the only way to keep an explicit null distinct from an absent value.
+		if amfInfo.HasN2InterfaceAmfInfo() {
+			a.N2InterfaceAmfInfo = amfInfo.N2InterfaceAmfInfo
 		}
 		nf.SetAmfInfo(*a)
 	}
@@ -570,26 +571,26 @@ func copyAmfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copySmfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// smfInfo
-	if nfprofile.SmfInfo != nil {
+	if smfInfo, ok := nfprofile.GetSmfInfoOk(); ok {
 		a := models.NewSmfInfoWithDefaults()
 
-		if sNssaiSmfInfoList, ok := nfprofile.SmfInfo.GetSNssaiSmfInfoListOk(); ok {
+		if sNssaiSmfInfoList, ok := smfInfo.GetSNssaiSmfInfoListOk(); ok {
 			a.SetSNssaiSmfInfoList(sNssaiSmfInfoList)
 		}
 
-		if taiList, ok := nfprofile.SmfInfo.GetTaiListOk(); ok {
+		if taiList, ok := smfInfo.GetTaiListOk(); ok {
 			a.SetTaiList(taiList)
 		}
 
-		if taiRangeList, ok := nfprofile.SmfInfo.GetTaiRangeListOk(); ok {
+		if taiRangeList, ok := smfInfo.GetTaiRangeListOk(); ok {
 			a.SetTaiRangeList(taiRangeList)
 		}
 
-		if pgwFqdn, ok := nfprofile.SmfInfo.GetPgwFqdnOk(); ok {
+		if pgwFqdn, ok := smfInfo.GetPgwFqdnOk(); ok {
 			a.SetPgwFqdn(*pgwFqdn)
 		}
 
-		if accessType, ok := nfprofile.SmfInfo.GetAccessTypeOk(); ok {
+		if accessType, ok := smfInfo.GetAccessTypeOk(); ok {
 			a.SetAccessType(accessType)
 		}
 		nf.SetSmfInfo(*a)
@@ -598,22 +599,22 @@ func copySmfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyUpfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// upfInfo
-	if nfprofile.UpfInfo != nil {
+	if upfInfo, ok := nfprofile.GetUpfInfoOk(); ok {
 		a := models.NewUpfInfoWithDefaults()
 
-		if sNssaiUpfInfoList, ok := nfprofile.UpfInfo.GetSNssaiUpfInfoListOk(); ok {
+		if sNssaiUpfInfoList, ok := upfInfo.GetSNssaiUpfInfoListOk(); ok {
 			a.SetSNssaiUpfInfoList(sNssaiUpfInfoList)
 		}
 
-		if smfServingArea, ok := nfprofile.UpfInfo.GetSmfServingAreaOk(); ok {
+		if smfServingArea, ok := upfInfo.GetSmfServingAreaOk(); ok {
 			a.SetSmfServingArea(smfServingArea)
 		}
 
-		if interfaceUpfInfoList, ok := nfprofile.UpfInfo.GetInterfaceUpfInfoListOk(); ok {
+		if interfaceUpfInfoList, ok := upfInfo.GetInterfaceUpfInfoListOk(); ok {
 			a.SetInterfaceUpfInfoList(interfaceUpfInfoList)
 		}
 
-		a.SetIwkEpsInd(nfprofile.UpfInfo.GetIwkEpsInd())
+		a.SetIwkEpsInd(upfInfo.GetIwkEpsInd())
 
 		nf.SetUpfInfo(*a)
 	}
@@ -621,22 +622,22 @@ func copyUpfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyPcfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// pcfInfo
-	if nfprofile.PcfInfo != nil {
+	if pcfInfo, ok := nfprofile.GetPcfInfoOk(); ok {
 		a := models.NewPcfInfo()
 
-		if dnnList, ok := nfprofile.PcfInfo.GetDnnListOk(); ok {
+		if dnnList, ok := pcfInfo.GetDnnListOk(); ok {
 			a.SetDnnList(dnnList)
 		}
 
-		if supiRanges, ok := nfprofile.PcfInfo.GetSupiRangesOk(); ok {
+		if supiRanges, ok := pcfInfo.GetSupiRangesOk(); ok {
 			a.SetSupiRanges(supiRanges)
 		}
 
-		if rxDiamHost, ok := nfprofile.PcfInfo.GetRxDiamHostOk(); ok {
+		if rxDiamHost, ok := pcfInfo.GetRxDiamHostOk(); ok {
 			a.SetRxDiamHost(*rxDiamHost)
 		}
 
-		if rxDiamRealm, ok := nfprofile.PcfInfo.GetRxDiamRealmOk(); ok {
+		if rxDiamRealm, ok := pcfInfo.GetRxDiamRealmOk(); ok {
 			a.SetRxDiamRealm(*rxDiamRealm)
 		}
 		nf.SetPcfInfo(*a)
@@ -645,18 +646,18 @@ func copyPcfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 
 func copyBsfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 	// bsfInfo
-	if nfprofile.BsfInfo != nil {
+	if bsfInfo, ok := nfprofile.GetBsfInfoOk(); ok {
 		a := models.NewBsfInfo()
 
-		if dnnList, ok := nfprofile.BsfInfo.GetDnnListOk(); ok {
+		if dnnList, ok := bsfInfo.GetDnnListOk(); ok {
 			a.SetDnnList(dnnList)
 		}
 
-		if ipDomainList, ok := nfprofile.BsfInfo.GetIpDomainListOk(); ok {
+		if ipDomainList, ok := bsfInfo.GetIpDomainListOk(); ok {
 			a.SetIpDomainList(ipDomainList)
 		}
 
-		if ipv4AddressRanges, ok := nfprofile.BsfInfo.GetIpv4AddressRangesOk(); ok {
+		if ipv4AddressRanges, ok := bsfInfo.GetIpv4AddressRangesOk(); ok {
 			b := make([]models.Ipv4AddressRange, len(ipv4AddressRanges))
 			for i, rang := range ipv4AddressRanges {
 				b[i].SetStart(strconv.FormatInt(Ipv4ToInt(rang.GetStart()), 10))
@@ -665,7 +666,7 @@ func copyBsfInfo(nf *models.NFProfile, nfprofile models.NFProfile) {
 			a.SetIpv4AddressRanges(b)
 		}
 
-		if ipv6PrefixRanges, ok := nfprofile.BsfInfo.GetIpv6PrefixRangesOk(); ok {
+		if ipv6PrefixRanges, ok := bsfInfo.GetIpv6PrefixRangesOk(); ok {
 			b := make([]models.Ipv6PrefixRange, len(ipv6PrefixRanges))
 			for i, rang := range ipv6PrefixRanges {
 				b[i].SetStart(Ipv6ToInt(rang.GetStart()).String())
@@ -907,12 +908,12 @@ func collectServiceNames(nfProfile models.NFProfile) bson.A {
 	var serviceNames bson.A
 	if nfServices, ok := nfProfile.GetNfServicesOk(); ok {
 		for _, nfService := range nfServices {
-			serviceNames = append(serviceNames, string(nfService.ServiceName))
+			serviceNames = append(serviceNames, string(nfService.GetServiceName()))
 		}
 	}
 	if nfServiceList, ok := nfProfile.GetNfServiceListOk(); ok {
 		for _, nfService := range *nfServiceList {
-			serviceNames = append(serviceNames, string(nfService.ServiceName))
+			serviceNames = append(serviceNames, string(nfService.GetServiceName()))
 		}
 	}
 	return serviceNames

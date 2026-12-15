@@ -423,7 +423,7 @@ func TestFilterDiscoveryResultsAllowsUnsetAllowedNfTypes(t *testing.T) {
 	if len(filtered) != 1 {
 		t.Fatalf("expected 1 matching profile, got %d", len(filtered))
 	}
-	if filtered[0].NfInstanceId != testNfInstanceAusf1 {
+	if filtered[0].GetNfInstanceId() != testNfInstanceAusf1 {
 		t.Fatalf("unexpected profile returned: %+v", filtered[0])
 	}
 }
@@ -480,7 +480,7 @@ func TestFilterDiscoveryResultsMatchesNfServiceList(t *testing.T) {
 	if len(filtered) != 1 {
 		t.Fatalf("expected 1 matching profile, got %d", len(filtered))
 	}
-	if filtered[0].NfInstanceId != testNfInstanceUdm1 {
+	if filtered[0].GetNfInstanceId() != testNfInstanceUdm1 {
 		t.Fatalf("unexpected profile returned: %+v", filtered[0])
 	}
 }
@@ -528,7 +528,7 @@ func TestFilterByRequesterNfInstanceFqdnAppliesPredicate(t *testing.T) {
 		t.Fatalf("expected 2 matching profiles, got %d: %+v", len(filtered), filtered)
 	}
 	for _, p := range filtered {
-		if p.NfInstanceId == testNfInstanceUdmBlocked || p.NfInstanceId == "udm-blocked-empty-list" {
+		if p.GetNfInstanceId() == testNfInstanceUdmBlocked || p.GetNfInstanceId() == "udm-blocked-empty-list" {
 			t.Fatalf("expected profile restricted to a different domain to be excluded, got %+v", filtered)
 		}
 	}
@@ -630,7 +630,7 @@ func TestFilterDiscoveryResultsAppliesSupportedFeatures(t *testing.T) {
 	if len(filtered) != 1 {
 		t.Fatalf("expected 1 matching profile, got %d: %+v", len(filtered), filtered)
 	}
-	if filtered[0].NfInstanceId != "udm-match" {
+	if filtered[0].GetNfInstanceId() != "udm-match" {
 		t.Fatalf("unexpected profile returned: %+v", filtered[0])
 	}
 }
@@ -710,11 +710,11 @@ func TestLoadDiscoveryProfilesFromURIList(t *testing.T) {
 	if len(profiles) != 1 {
 		t.Fatalf("expected 1 profile, got %d", len(profiles))
 	}
-	if profiles[0].NfInstanceId != testNfInstanceUdm1 {
+	if profiles[0].GetNfInstanceId() != testNfInstanceUdm1 {
 		t.Fatalf("unexpected profile id: %+v", profiles[0])
 	}
-	if profiles[0].NfType != models.NFTYPE_UDM {
-		t.Fatalf("unexpected profile type: %s", profiles[0].NfType)
+	if profiles[0].GetNfType() != models.NFTYPE_UDM {
+		t.Fatalf("unexpected profile type: %s", profiles[0].GetNfType())
 	}
 }
 
@@ -737,11 +737,11 @@ func TestNFDiscoveryProcedureHandlesBSFProfileWithoutBsfInfo(t *testing.T) {
 	if response == nil {
 		t.Fatal("expected discovery response")
 	}
-	if len(response.NfInstances) != 1 {
-		t.Fatalf("expected one BSF instance, got %d", len(response.NfInstances))
+	if len(response.GetNfInstances()) != 1 {
+		t.Fatalf("expected one BSF instance, got %d", len(response.GetNfInstances()))
 	}
-	if response.NfInstances[0].BsfInfo != nil {
-		t.Fatalf("expected nil BsfInfo, got %+v", response.NfInstances[0].BsfInfo)
+	if bsfInfo, ok := response.GetNfInstances()[0].GetBsfInfoOk(); ok {
+		t.Fatalf("expected nil BsfInfo, got %+v", bsfInfo)
 	}
 }
 
@@ -802,11 +802,11 @@ func TestNFDiscoveryProcedureAppliesRequesterNfInstanceFqdnToPrimaryQueryResults
 	if response == nil {
 		t.Fatal("expected discovery response")
 	}
-	if len(response.NfInstances) != 1 {
-		t.Fatalf("expected 1 NF instance after requester-nf-instance-fqdn filtering, got %d: %+v", len(response.NfInstances), response.NfInstances)
+	if len(response.GetNfInstances()) != 1 {
+		t.Fatalf("expected 1 NF instance after requester-nf-instance-fqdn filtering, got %d: %+v", len(response.GetNfInstances()), response.GetNfInstances())
 	}
-	if response.NfInstances[0].NfInstanceId != testNfInstanceUdmAllowed {
-		t.Fatalf("expected the unrestricted profile to be returned, got %+v", response.NfInstances[0])
+	if response.GetNfInstances()[0].GetNfInstanceId() != testNfInstanceUdmAllowed {
+		t.Fatalf("expected the unrestricted profile to be returned, got %+v", response.GetNfInstances()[0])
 	}
 }
 
@@ -882,11 +882,11 @@ func TestNFDiscoveryProcedureFallsBackWhenRequesterNfInstanceFqdnRejectsAllPrima
 	if response == nil {
 		t.Fatal("expected discovery response")
 	}
-	if len(response.NfInstances) != 1 {
-		t.Fatalf("expected the URI-list fallback to run and return 1 NF instance, got %d: %+v", len(response.NfInstances), response.NfInstances)
+	if len(response.GetNfInstances()) != 1 {
+		t.Fatalf("expected the URI-list fallback to run and return 1 NF instance, got %d: %+v", len(response.GetNfInstances()), response.GetNfInstances())
 	}
-	if response.NfInstances[0].NfInstanceId != testNfInstanceUdmFallbackAllowed {
-		t.Fatalf("expected the fallback profile %q, got %+v", testNfInstanceUdmFallbackAllowed, response.NfInstances[0])
+	if response.GetNfInstances()[0].GetNfInstanceId() != testNfInstanceUdmFallbackAllowed {
+		t.Fatalf("expected the fallback profile %q, got %+v", testNfInstanceUdmFallbackAllowed, response.GetNfInstances()[0])
 	}
 }
 
@@ -937,8 +937,8 @@ func TestNFDiscoveryProcedureFallsBackOnMongoQueryError(t *testing.T) {
 	if response == nil {
 		t.Fatal("expected a SearchResult, not nil")
 	}
-	if len(response.NfInstances) != 0 {
-		t.Fatalf("expected no NF instances, got %d", len(response.NfInstances))
+	if len(response.GetNfInstances()) != 0 {
+		t.Fatalf("expected no NF instances, got %d", len(response.GetNfInstances()))
 	}
 }
 
@@ -1435,11 +1435,11 @@ func TestNFDiscoveryProcedureAppliesComplexQueryRequesterNfInstanceFqdnPredicate
 	if response == nil {
 		t.Fatal("expected discovery response")
 	}
-	if len(response.NfInstances) != 1 {
-		t.Fatalf("expected 1 NF instance after complexQuery requester-nf-instance-fqdn filtering, got %d: %+v", len(response.NfInstances), response.NfInstances)
+	if len(response.GetNfInstances()) != 1 {
+		t.Fatalf("expected 1 NF instance after complexQuery requester-nf-instance-fqdn filtering, got %d: %+v", len(response.GetNfInstances()), response.GetNfInstances())
 	}
-	if response.NfInstances[0].NfInstanceId != testNfInstanceUdmAllowed {
-		t.Fatalf("expected the unrestricted profile to be returned, got %+v", response.NfInstances[0])
+	if response.GetNfInstances()[0].GetNfInstanceId() != testNfInstanceUdmAllowed {
+		t.Fatalf("expected the unrestricted profile to be returned, got %+v", response.GetNfInstances()[0])
 	}
 }
 
@@ -2265,13 +2265,13 @@ func TestNFDiscoveryProcedureSortsProfilesByExpireAt(t *testing.T) {
 	if problemDetails != nil {
 		t.Fatalf("unexpected problem details: %+v", problemDetails)
 	}
-	if response == nil || len(response.NfInstances) != 2 {
+	if response == nil || len(response.GetNfInstances()) != 2 {
 		t.Fatalf("expected 2 NF instances, got %+v", response)
 	}
-	if got := response.NfInstances[0].NfInstanceId; got != testNfInstanceAmfEarlier {
+	if got := response.GetNfInstances()[0].GetNfInstanceId(); got != testNfInstanceAmfEarlier {
 		t.Errorf("expected amf-earlier first (earlier expiry), got %q", got)
 	}
-	if got := response.NfInstances[1].NfInstanceId; got != testNfInstanceAmfLater {
+	if got := response.GetNfInstances()[1].GetNfInstanceId(); got != testNfInstanceAmfLater {
 		t.Errorf("expected amf-later second (later expiry), got %q", got)
 	}
 }
@@ -2317,16 +2317,16 @@ func TestNFDiscoveryProcedureSortsMixedExpireAtTypesAndMissing(t *testing.T) {
 	if problemDetails != nil {
 		t.Fatalf("unexpected problem details: %+v", problemDetails)
 	}
-	if response == nil || len(response.NfInstances) != 3 {
+	if response == nil || len(response.GetNfInstances()) != 3 {
 		t.Fatalf("expected 3 NF instances, got %+v", response)
 	}
-	if got := response.NfInstances[0].NfInstanceId; got != testNfInstanceAmfEarlier {
+	if got := response.GetNfInstances()[0].GetNfInstanceId(); got != testNfInstanceAmfEarlier {
 		t.Errorf("expected amf-earlier first (earliest expiry), got %q", got)
 	}
-	if got := response.NfInstances[1].NfInstanceId; got != testNfInstanceAmfLater {
+	if got := response.GetNfInstances()[1].GetNfInstanceId(); got != testNfInstanceAmfLater {
 		t.Errorf("expected amf-later second (later expiry), got %q", got)
 	}
-	if got := response.NfInstances[2].NfInstanceId; got != "amf-no-expiry" {
+	if got := response.GetNfInstances()[2].GetNfInstanceId(); got != "amf-no-expiry" {
 		t.Errorf("expected amf-no-expiry last (missing expireAt), got %q", got)
 	}
 }
@@ -2340,7 +2340,7 @@ func TestProfileCacheGetReturnsHitForValidEntry(t *testing.T) {
 	if !ok {
 		t.Fatal("expected cache hit for valid entry")
 	}
-	if got.NfInstanceId != "hit-test" {
+	if got.GetNfInstanceId() != "hit-test" {
 		t.Fatalf("unexpected profile: %+v", got)
 	}
 }
@@ -2427,8 +2427,8 @@ func TestLoadDiscoveryProfilesFromURIListServesFromCache(t *testing.T) {
 	if len(profiles) != 1 {
 		t.Fatalf("expected 1 cached profile, got %d", len(profiles))
 	}
-	if profiles[0].NfInstanceId != testID {
-		t.Fatalf("unexpected profile id: %s", profiles[0].NfInstanceId)
+	if profiles[0].GetNfInstanceId() != testID {
+		t.Fatalf("unexpected profile id: %s", profiles[0].GetNfInstanceId())
 	}
 	if mockDB.getManyCalled {
 		t.Fatal("expected DB not to be queried when all profiles are cached")
@@ -2494,7 +2494,7 @@ func TestLoadDiscoveryProfilesFromURIListBatchDecodeErrorFallsBackToPerProfile(t
 	if len(profiles) != 1 {
 		t.Fatalf("expected 1 valid profile (invalid entry dropped), got %d", len(profiles))
 	}
-	if profiles[0].NfInstanceId != "amf-valid" {
-		t.Fatalf("unexpected profile id: %s", profiles[0].NfInstanceId)
+	if profiles[0].GetNfInstanceId() != "amf-valid" {
+		t.Fatalf("unexpected profile id: %s", profiles[0].GetNfInstanceId())
 	}
 }
